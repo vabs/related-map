@@ -37,7 +37,7 @@ test("loads suggestions directly and builds a graph from a selected term", async
   await respond(["vue vs react"]);
   await respond(["angular vs react"]);
   expect(container.querySelectorAll(".nodes .node-dot")).toHaveLength(3);
-  expect(container.querySelectorAll(".links line")).toHaveLength(4);
+  expect(container.querySelectorAll(".links path")).toHaveLength(4);
 });
 
 test("shows a recoverable error when the suggestion service fails", async () => {
@@ -181,7 +181,7 @@ test("bounds graph expansion to five requests even when more ideas are discovere
   await respond(["solid vs react"]);
   expect(scripts()).toHaveLength(0);
   expect(container.querySelectorAll(".node-dot")).toHaveLength(6);
-  expect(container.querySelectorAll(".links line")).toHaveLength(9);
+  expect(container.querySelectorAll(".links path")).toHaveLength(9);
 });
 
 test("returns keyboard focus to the idea list when details are closed", async () => {
@@ -204,4 +204,54 @@ test("announces completed map results", async () => {
   expect(getByRole("status", { name: "Map updates" })).toHaveTextContent(
     "2 ideas and 1 connection ready",
   );
+});
+
+test("lists each search as a line and selects its starting stop", async () => {
+  const { getByRole } = render(<App />);
+  fireEvent.click(getByRole("button", { name: "Try React" }));
+  await respond(["react vs vue", "react vs angular"]);
+  await respond(["vue vs svelte"]);
+  await respond([]);
+  await respond([]);
+  fireEvent.click(getByRole("button", { name: "Show the vue line" }));
+  expect(getByRole("heading", { name: "vue" })).toHaveFocus();
+  expect(getByRole("button", { name: "Show the react line" })).toHaveTextContent(
+    "2 stops",
+  );
+});
+
+test("records the journey and steps back to an earlier map", async () => {
+  const { getByRole, queryByRole } = render(<App />);
+  fireEvent.click(getByRole("button", { name: "Try React" }));
+  await respond(["react vs vue"]);
+  await respond([]);
+  expect(queryByRole("navigation", { name: "Your journey" })).toBeNull();
+  fireEvent.click(getByRole("button", { name: "View connections for vue" }));
+  fireEvent.click(getByRole("button", { name: "Explore this idea" }));
+  await respond([]);
+  expect(window.location.search).toBe("?idea=vue");
+  fireEvent.click(getByRole("button", { name: "Back to the react map" }));
+  await respond(["react vs vue"]);
+  await respond([]);
+  expect(getByRole("heading", { level: 1 })).toHaveTextContent("react");
+  expect(queryByRole("navigation", { name: "Your journey" })).toBeNull();
+});
+
+test("opens a shared link straight onto its map", async () => {
+  window.history.replaceState(null, "", "/?idea=coffee");
+  const { getByRole } = render(<App />);
+  expect(getByRole("combobox", { name: "Search ideas" })).toHaveValue("coffee");
+  await respond(["coffee vs tea"]);
+  await respond([]);
+  expect(
+    getByRole("button", { name: "View connections for tea" }),
+  ).toBeInTheDocument();
+});
+
+test("explains what to do when Explore is pressed with no idea", () => {
+  const { getByRole } = render(<App />);
+  fireEvent.click(getByRole("button", { name: "Explore map" }));
+  expect(getByRole("status", { name: "" })).toHaveTextContent(/type an idea first/i);
+  expect(getByRole("combobox", { name: "Search ideas" })).toHaveFocus();
+  expect(scripts()).toHaveLength(0);
 });

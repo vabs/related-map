@@ -43,6 +43,8 @@ const paths = {
     </>
   ),
   chevron: <path d="m9 6 6 6-6 6" />,
+  arrow: <path d="M4 12h15m-6-6 6 6-6 6" />,
+  back: <path d="M20 12H5m6-6-6 6 6 6" />,
 };
 export default function Icon({ name, size = 20 }) {
   return (

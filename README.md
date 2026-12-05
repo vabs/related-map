@@ -1,6 +1,6 @@
 # Related Map
 
-Find related ideas by exploring Google suggestions for “your term vs …”. Type a term and press Enter or Explore map, or choose an example topic. Pan and zoom the map, drag nodes, and select an idea to see its connections. Choose Explore this idea to start a new map from that term. Each search expands up to five terms, with up to five related ideas per term.
+Type an idea and Related Map draws it as a transit map of what people compare it with on Google. Each search for “idea vs …” is a coloured line, every suggestion is a stop, and an idea that turns up in more than one search is an interchange. Click a stop to see its connections, then Explore this idea to ride on to a new map; Your journey lets you step back. Each map runs up to five searches with up to five stops each. Maps are shareable: `?idea=coffee` opens straight onto the coffee map.
 
 ## Run locally
 
